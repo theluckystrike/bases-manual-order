@@ -75,9 +75,16 @@ Can I undo a move? Use the opposite move button to put the row back. This plugin
 
 What happens if a write fails? Each note is updated through Obsidian's frontmatter API, with a check that its rank still matches the planned value. A failure stops further writes and attempts to restore completed writes to their previous ranks. If restoration fails or a rank changed concurrently, a notice names the affected notes for review. A group update is not a transaction across files.
 
-Does this replace a Kanban board? It arranges rows in tables and lists. It does not move cards between status columns, create tasks, or edit status properties. Only Markdown notes can receive ranks. Attachments appear after notes without move controls.
+## NoteMods Pro
 
-Can two devices arrange the same queue at once? Avoid simultaneous moves on a shared queue. The previous-value check helps with local concurrent edits, but cannot resolve conflicting sync writes from another device.
+One sponsorship unlocks Pro in this plugin and across the full NoteMods collection. Lock in the $15 lifetime tier on [GitHub Sponsors](https://github.com/sponsors/theluckystrike) before December 31, when the lifetime price moves from $15 to $29.
+
+| Plan | Price | Included |
+| --- | --- | --- |
+| Free | $0 | Core features with no account required |
+| NoteMods Pro | $5 monthly or $15 lifetime through Dec 31 ($29 after) | All Pro features in this plugin and every NoteMods plugin |
+
+Explore the [NoteMods starter vault](https://notemods.com/starter-vault/) or use the [quick install guide](https://notemods.com/install-now/) to get set up in minutes.
 
 ## Payment, account and network
 
