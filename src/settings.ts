@@ -22,8 +22,8 @@ export class BasesManualOrderSettingTab extends PluginSettingTab {
 				...(!isPro() ? [{ name: 'Get pro', render: (setting: Parameters<typeof fillGetProSetting>[0]) => {
 					fillGetProSetting(setting, this.host.pro!, PRO_UI);
 					setting.setDesc(createFragment(f => {
-						f.appendText('Pro adds custom rank properties. $15 one time or $5 a month. ');
-						f.createEl('a', { text: 'Get the upgrade for $15', href: sponsorUrl({ ...SPONSORS, source: 'bases-manual-order' }) });
+						f.appendText('Pro adds custom rank properties. $29 once or $9 a month. ');
+						f.createEl('a', { text: 'Get Pro for $29', href: sponsorUrl({ ...SPONSORS, source: 'bases-manual-order' }) });
 					}));
 				} }] : []),
 				{ name: 'GitHub account', render: (setting: Parameters<typeof fillAccountSetting>[0]) => fillAccountSetting(setting, this.host.pro!, PRO_UI) },

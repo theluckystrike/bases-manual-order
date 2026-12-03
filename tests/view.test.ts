@@ -168,4 +168,26 @@ describe('review regressions', () => {
   modal.onOpen(); expect(modal.contentEl.textContent).toContain('11 notes');
   modal.onClose(); expect(done).toHaveBeenCalledWith(false);
  });
+ it('handles uppercase Markdown file extensions on case-insensitive filesystems', async () => {
+  const f=fixture([1024,2048]); f.notes[0]!.file.extension='MD'; f.notes[1]!.file.extension='Md';
+  ManualOrderView.prototype.onDataUpdated.call(f.view);
+  expect(f.root.querySelector('[aria-label="Move 1 up"]')).not.toBeNull();
+  await f.view.move(0,'1.md','0.md','manual_order');
+  expect(f.process).toHaveBeenCalledTimes(1); expect(f.notes[1]!.frontmatter.manual_order).toBe(0);
+ });
+ it('skips rendering and aborts pending moves after onunload', async () => {
+  const f=fixture(Array(11).fill(1));
+  let approve:((v:boolean)=>void) | undefined;
+  vi.spyOn(f.view,'confirmMove').mockImplementation(()=>new Promise(resolve=>{approve=resolve;}));
+  const move=f.view.move(0,'10.md','0.md','manual_order');
+  ManualOrderView.prototype.onunload.call(f.view);
+  approve!(true); await move;
+  expect(f.process).not.toHaveBeenCalled();
+  ManualOrderView.prototype.onDataUpdated.call(f.view);
+  expect(f.root.childElementCount).toBe(0);
+ });
+ it('tolerates undefined column order from Bases config', () => {
+  const f=fixture(); f.view.config.getOrder=()=>undefined as unknown as string[];
+  expect(()=>ManualOrderView.prototype.onDataUpdated.call(f.view)).not.toThrow();
+ });
 });

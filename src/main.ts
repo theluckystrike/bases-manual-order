@@ -27,5 +27,5 @@ export default class BasesManualOrderPlugin extends Plugin {
 			this.registerInterval(window.setInterval(() => void pro.refresh(), 6 * 60 * 60 * 1000));
 		});
 	}
-	onunload(): void { resetPro(); }
+	onunload(): void { this.pro = null; resetPro(); }
 }

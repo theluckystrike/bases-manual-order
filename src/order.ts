@@ -3,12 +3,14 @@ export interface Row { id: string; rank: unknown }
 export interface RankWrite { id: string; rank: number; previous: unknown }
 export const DEFAULT_PROPERTY = 'manual_order';
 export function rankNumber(value: unknown): number | null {
-	return typeof value === 'number' && Number.isFinite(value) ? value : null;
+	if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+	return value === 0 ? 0 : value;
 }
 export function rankProperty(raw: unknown, pro: boolean): string {
-	if (!pro || raw === undefined || raw === '') return DEFAULT_PROPERTY;
+	if (!pro || raw === undefined || raw === null || raw === '') return DEFAULT_PROPERTY;
 	if (typeof raw !== 'string') throw new Error('Use a plain note property name.');
 	const name = raw.trim();
+	if (name === '') return DEFAULT_PROPERTY;
 	if (!/^[A-Za-z_][A-Za-z0-9_-]{0,79}$/.test(name) || ['__proto__', 'constructor', 'prototype'].includes(name)) throw new Error('Use a plain note property name with letters, numbers, underscores or hyphens.');
 	return name;
 }

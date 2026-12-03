@@ -59,4 +59,11 @@ describe('minimal rank writes', () => {
   const writes=planMove(rows,'c','b');
   expect(writes.map(w=>w.rank)).toEqual([1024,2048,3072]);
  });
+ it('normalizes negative zero rank to positive zero', () => {
+  expect(Object.is(rankNumber(-0), 0)).toBe(true);
+ });
+ it('falls back to the default property for null or whitespace-only custom names', () => {
+  expect(rankProperty(null, true)).toBe('manual_order');
+  expect(rankProperty('   ', true)).toBe('manual_order');
+ });
 });
