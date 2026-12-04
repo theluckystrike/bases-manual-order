@@ -16,7 +16,16 @@ export class BasesManualOrderSettingTab extends PluginSettingTab {
 			{ name: 'Row ordering', desc: 'Choose Manual order in a Bases view menu. Drag a handle or use the up and down buttons. The default numeric property is manual_order.' },
 			{ name: 'Pro catalog value', visible: () => !this.host.pro || proNoticeKind(this.host.pro) === 'pitch', render: (setting: Setting) => {
 				setting.settingEl.empty();
-				renderProValueCard(setting.settingEl, { pluginId: 'bases-manual-order', surface: 'settings', detail: PRO_UI.proSummary });
+				renderProValueCard(setting.settingEl, {
+					pluginId: 'bases-manual-order',
+					surface: 'settings',
+					detail: PRO_UI.proSummary,
+					proFeatures: [
+						'Assign a custom numeric rank property per Bases view (such as reading_order or draft_order)',
+						'Maintain independent manual queues across different views without overwriting other ranks',
+						'Keep saved custom rank values in plain Markdown frontmatter for sorting in native Bases tables',
+					],
+				});
 			} },
 			...(this.host.pro ? [
 				...(!isPro() ? [{ name: 'Get pro', render: (setting: Parameters<typeof fillGetProSetting>[0]) => {
