@@ -190,4 +190,28 @@ describe('review regressions', () => {
   const f=fixture(); f.view.config.getOrder=()=>undefined as unknown as string[];
   expect(()=>ManualOrderView.prototype.onDataUpdated.call(f.view)).not.toThrow();
  });
+ it('moves focus to the opposite direction button when a row reaches the top and ignores self-drop', async () => {
+  const f=fixture([1024,2048]);
+  document.body.appendChild(f.root);
+  try {
+   ManualOrderView.prototype.onDataUpdated.call(f.view);
+   const upBtn = f.root.querySelector<HTMLButtonElement>('[aria-label="Move 1 up"]');
+   expect(upBtn).not.toBeNull();
+   upBtn!.focus();
+   expect(document.activeElement).toBe(upBtn);
+   await f.view.move(0,'1.md','0.md','manual_order');
+   ManualOrderView.prototype.onDataUpdated.call(f.view);
+   const nextUp = f.root.querySelector<HTMLButtonElement>('[aria-label="Move 1 up"]');
+   const nextDown = f.root.querySelector<HTMLButtonElement>('[aria-label="Move 1 down"]');
+   expect(nextUp?.disabled).toBe(true);
+   expect(document.activeElement).toBe(nextDown);
+   const firstRow = f.root.querySelector<HTMLTableRowElement>('tr[data-path="1.md"]')!;
+   const handle = firstRow.querySelector<HTMLButtonElement>('[aria-label="Drag 1"]')!;
+   handle.dispatchEvent(new Event('dragstart', { bubbles: true }));
+   firstRow.dispatchEvent(new Event('dragover', { bubbles: true, cancelable: true }));
+   expect(firstRow.classList.contains('bmo-drop-target')).toBe(false);
+  } finally {
+   f.root.remove();
+  }
+ });
 });

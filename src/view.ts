@@ -57,7 +57,7 @@ export class ManualOrderView extends BasesView {
 				const controls = tr.createEl('td', { cls: 'bmo-controls' });
 				// A free user with a custom rank property also gets the controls: a move shows the Pro notice (move()).
 				if (isMarkdownFile(entry.file)) {
-					const handle = controls.createEl('button', { text: '⠿', attr: { 'aria-label': `Drag ${entry.file.basename}`, title: 'Drag to reorder', draggable: 'true', tabindex: '-1', 'aria-hidden': 'true' } });
+					const handle = controls.createEl('button', { text: '⠿', attr: { type: 'button', 'aria-label': `Drag ${entry.file.basename}`, title: 'Drag to reorder', draggable: 'true', tabindex: '-1', 'aria-hidden': 'true' } });
 					handle.addEventListener('dragstart', event => {
 						this.dragged = { id: row.id, group: groupIndex };
 						tr.addClass('bmo-dragging');
@@ -65,20 +65,26 @@ export class ManualOrderView extends BasesView {
 						if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
 					});
 					handle.addEventListener('dragend', () => { this.dragged = null; tr.removeClass('bmo-dragging'); this.root.querySelectorAll('.bmo-drop-target').forEach(el => el.removeClass('bmo-drop-target')); });
-					tr.addEventListener('dragover', event => { if (this.dragged?.group === groupIndex) { event.preventDefault(); this.root.querySelectorAll('.bmo-drop-target').forEach(el => el.removeClass('bmo-drop-target')); tr.addClass('bmo-drop-target'); } });
+					tr.addEventListener('dragover', event => {
+						if (this.dragged?.group === groupIndex && this.dragged.id !== row.id) {
+							event.preventDefault();
+							this.root.querySelectorAll('.bmo-drop-target').forEach(el => el.removeClass('bmo-drop-target'));
+							tr.addClass('bmo-drop-target');
+						}
+					});
 					tr.addEventListener('drop', event => {
 						event.preventDefault(); const drag = this.dragged; this.dragged = null;
 						this.root.querySelectorAll('.bmo-drop-target').forEach(el => el.removeClass('bmo-drop-target'));
-						if (drag?.group === groupIndex) void this.move(groupIndex, drag.id, row.id, property);
+						if (drag?.group === groupIndex && drag.id !== row.id) void this.move(groupIndex, drag.id, row.id, property);
 					});
-					const up = controls.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': `Move ${entry.file.basename} up` } });
+					const up = controls.createEl('button', { cls: 'clickable-icon', attr: { type: 'button', 'aria-label': `Move ${entry.file.basename} up` } });
 					setIcon(up, 'arrow-up');
 					up.disabled = index === 0;
 					up.addEventListener('click', () => {
 						const prev = movable[index - 1];
 						if (prev) void this.move(groupIndex, row.id, prev.id, property);
 					});
-					const down = controls.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': `Move ${entry.file.basename} down` } });
+					const down = controls.createEl('button', { cls: 'clickable-icon', attr: { type: 'button', 'aria-label': `Move ${entry.file.basename} down` } });
 					setIcon(down, 'arrow-down');
 					down.disabled = index === movable.length - 1;
 					down.addEventListener('click', () => void this.move(groupIndex, row.id, movable[index + 2]?.id ?? null, property));
@@ -89,7 +95,21 @@ export class ManualOrderView extends BasesView {
 				for (const column of columns) tr.createEl('td', { text: entry.getValue(column)?.toString() ?? '' });
 			});
 		});
-		if (focused) Array.from(this.root.querySelectorAll<HTMLButtonElement>('button')).find(button => button.getAttribute('aria-label') === focused)?.focus();
+		if (focused) {
+			const buttons = Array.from(this.root.querySelectorAll<HTMLButtonElement>('button'));
+			const exact = buttons.find(button => button.getAttribute('aria-label') === focused);
+			if (exact && !exact.disabled) {
+				exact.focus();
+			} else if (exact?.disabled) {
+				const fallbackLabel = focused.endsWith(' up')
+					? `${focused.slice(0, -3)} down`
+					: focused.endsWith(' down')
+						? `${focused.slice(0, -5)} up`
+						: null;
+				const fallback = fallbackLabel ? buttons.find(button => button.getAttribute('aria-label') === fallbackLabel && !button.disabled) : null;
+				fallback?.focus();
+			}
+		}
 	}
 	confirmMove(count: number): Promise<boolean> {
 		return new Promise(resolve => new RankConfirmModal(this.app, count, resolve).open());
@@ -150,9 +170,9 @@ export class RankConfirmModal extends Modal {
 	onOpen(): void {
 		this.setTitle('Confirm rank updates');
 		this.contentEl.createEl('p', { text: `This move updates ${this.count} notes. Obsidian will re-serialize their frontmatter. Continue?` });
-		const cancel = this.contentEl.createEl('button', { text: 'Cancel' });
+		const cancel = this.contentEl.createEl('button', { text: 'Cancel', attr: { type: 'button' } });
 		cancel.addEventListener('click', () => this.close());
-		const confirm = this.contentEl.createEl('button', { text: `Update ${this.count} notes`, cls: 'mod-cta' });
+		const confirm = this.contentEl.createEl('button', { text: `Update ${this.count} notes`, cls: 'mod-cta', attr: { type: 'button' } });
 		confirm.addEventListener('click', () => { this.accepted = true; this.close(); });
 		cancel.focus();
 	}

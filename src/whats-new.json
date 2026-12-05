@@ -1,9 +1,10 @@
 {
 	"id": "bases-manual-order",
 	"name": "Bases Manual Order",
-	"version": "1.2.8",
+	"version": "1.2.12",
 	"changes": [
-		"The Pro notice of Bases Manual Order now says that one payment turns on Pro in every NoteMods plugin."
+		"Keyboard focus now moves to the opposite direction button when a row reaches the top or bottom of a group.",
+		"Dragging a row over itself no longer highlights it as a drop target."
 	],
 	"tip": "To show the same order in a core Bases table, sort that table ascending by manual_order.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Manual Order is one of over 100 small plugins that I make. Thank you for putting your notes in order with it.",
