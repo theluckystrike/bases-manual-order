@@ -1,10 +1,11 @@
 {
 	"id": "bases-manual-order",
 	"name": "Bases Manual Order",
-	"version": "1.2.12",
+	"version": "1.2.13",
 	"changes": [
-		"Keyboard focus now moves to the opposite direction button when a row reaches the top or bottom of a group.",
-		"Dragging a row over itself no longer highlights it as a drop target."
+		"Added a polite ARIA live status region that announces the moved note and its new position after each reorder.",
+		"Added Alt+ArrowUp and Alt+ArrowDown keyboard reordering on Markdown rows while preserving focus on active note links.",
+		"Cleared drag-over highlights cleanly on dragleave and added accessible table labels per group."
 	],
 	"tip": "To show the same order in a core Bases table, sort that table ascending by manual_order.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Manual Order is one of over 100 small plugins that I make. Thank you for putting your notes in order with it.",

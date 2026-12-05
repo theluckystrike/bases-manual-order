@@ -214,4 +214,54 @@ describe('review regressions', () => {
    f.root.remove();
   }
  });
+ it('announces moved note position in a polite live region and persists across rerenders', async () => {
+  const f=fixture([1024,2048,3072]);
+  ManualOrderView.prototype.onDataUpdated.call(f.view);
+  const statusBefore = f.root.querySelector<HTMLElement>('[role="status"][aria-live="polite"]');
+  expect(statusBefore).not.toBeNull();
+  await f.view.move(0,'2.md','0.md','manual_order');
+  ManualOrderView.prototype.onDataUpdated.call(f.view);
+  const statusAfter = f.root.querySelector<HTMLElement>('[role="status"][aria-live="polite"]');
+  expect(statusAfter).toBe(statusBefore);
+  expect(statusAfter?.textContent).toBe('Moved 2 to position 1 of 3.');
+  ManualOrderView.prototype.onunload.call(f.view);
+  expect(f.root.querySelector('[role="status"]')).toBeNull();
+ });
+ it('reorders rows with Alt+ArrowUp and Alt+ArrowDown while preserving link focus', async () => {
+  const f=fixture([1024,2048,3072]);
+  document.body.appendChild(f.root);
+  try {
+   ManualOrderView.prototype.onDataUpdated.call(f.view);
+   const link = f.root.querySelector<HTMLAnchorElement>('a.internal-link[data-href="1.md"]')!;
+   const row = f.root.querySelector<HTMLTableRowElement>('tr[data-path="1.md"]')!;
+   link.focus();
+   expect(document.activeElement).toBe(link);
+   row.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, bubbles: true, cancelable: true }));
+   await vi.waitFor(() => expect(f.notes[1]!.frontmatter.manual_order).toBe(0));
+   ManualOrderView.prototype.onDataUpdated.call(f.view);
+   const updatedLink = f.root.querySelector<HTMLAnchorElement>('a.internal-link[data-href="1.md"]')!;
+   expect(document.activeElement).toBe(updatedLink);
+   const updatedRow = f.root.querySelector<HTMLTableRowElement>('tr[data-path="1.md"]')!;
+   updatedRow.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', altKey: true, bubbles: true, cancelable: true }));
+   await vi.waitFor(() => expect(f.notes[1]!.frontmatter.manual_order).toBe(2048));
+  } finally {
+   f.root.remove();
+  }
+ });
+ it('clears drop-target highlight on dragleave and sets accessible table labels', () => {
+  const f=fixture([1024,2048]);
+  (f.view.data.groupedData[0] as unknown as { hasKey: () => boolean; key: { toString: () => string } }).hasKey = () => true;
+  (f.view.data.groupedData[0] as unknown as { key: { toString: () => string } }).key = { toString: () => 'Drafts' };
+  ManualOrderView.prototype.onDataUpdated.call(f.view);
+  const table = f.root.querySelector('table');
+  expect(table?.getAttribute('aria-label')).toBe('Manual order for Drafts');
+  const firstRow = f.root.querySelector<HTMLTableRowElement>('tr[data-path="0.md"]')!;
+  const secondRow = f.root.querySelector<HTMLTableRowElement>('tr[data-path="1.md"]')!;
+  const handle = firstRow.querySelector<HTMLButtonElement>('[aria-label="Drag 0"]')!;
+  handle.dispatchEvent(new Event('dragstart', { bubbles: true }));
+  secondRow.dispatchEvent(new Event('dragover', { bubbles: true, cancelable: true }));
+  expect(secondRow.classList.contains('bmo-drop-target')).toBe(true);
+  secondRow.dispatchEvent(new MouseEvent('dragleave', { bubbles: true, relatedTarget: null }));
+  expect(secondRow.classList.contains('bmo-drop-target')).toBe(false);
+ });
 });

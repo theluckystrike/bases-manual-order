@@ -13,6 +13,7 @@ function isMarkdownFile(file: { extension?: string } | null | undefined): boolea
 export class ManualOrderView extends BasesView {
 	type = 'bases-manual-order';
 	private readonly root: HTMLElement;
+	private statusEl: HTMLElement | null = null;
 	private busy = false;
 	private unloaded = false;
 	private dragged: { id: string; group: number } | null = null;
@@ -20,7 +21,16 @@ export class ManualOrderView extends BasesView {
 		super(controller); this.root = container.createDiv({ cls: 'bmo-view' });
 	}
 	onload(): void { this.unloaded = false; this.register(onProChange(() => this.onDataUpdated())); }
-	onunload(): void { this.unloaded = true; this.dragged = null; this.root.empty(); }
+	onunload(): void { this.unloaded = true; this.dragged = null; this.statusEl = null; this.root.empty(); }
+	private ensureStatusEl(): HTMLElement {
+		if (this.statusEl && this.statusEl.parentElement === this.root) return this.statusEl;
+		this.statusEl = this.root.createDiv({ cls: 'bmo-sr-only', attr: { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' } });
+		return this.statusEl;
+	}
+	private announce(message: string): void {
+		if (this.unloaded) return;
+		this.ensureStatusEl().textContent = message;
+	}
 	private rows(entries: BasesEntry[], property: string): Row[] {
 		return entries.filter(e => isMarkdownFile(e?.file)).map(e => ({ id: e.file.path, rank: this.app.metadataCache.getFileCache(e.file)?.frontmatter?.[property] as unknown }));
 	}
@@ -28,11 +38,15 @@ export class ManualOrderView extends BasesView {
 		if (this.unloaded || this.busy || !this.data) return;
 		const active = this.root.doc?.activeElement ?? this.root.ownerDocument?.activeElement;
 		const focused = active && this.root.contains(active) ? active.getAttribute('aria-label') : null;
-		this.root.empty();
+		const focusedHref = active && this.root.contains(active) ? active.getAttribute('data-href') : null;
+		const status = this.ensureStatusEl();
+		for (const child of Array.from(this.root.childNodes)) {
+			if (child !== status) child.remove();
+		}
 		let property: string;
 		try { property = rankProperty(this.config.get('manualRank'), true); }
 		catch (error) { this.root.createEl('p', { text: String(error) }); return; }
-		this.root.createEl('p', { cls: 'bmo-hint', text: `Drag a handle onto a row to place it before that row. Rank: ${property}. Up and down buttons also work on mobile.` });
+		this.root.createEl('p', { cls: 'bmo-hint', text: `Drag a handle onto a row to place it before that row. Rank: ${property}. Up and down buttons or Alt+Up and Alt+Down also reorder rows.` });
 		const locked = property !== DEFAULT_PROPERTY && !isPro();
 		if (locked) this.root.createEl('p', { text: proText(PRO_LOCKED_VIEW) });
 		const list = this.config.get('manualLayout') === 'list';
@@ -40,12 +54,13 @@ export class ManualOrderView extends BasesView {
 		if (!this.data.data?.length) this.root.createEl('p', { text: 'No notes match this base. Change its filters to show notes.' });
 		groups.forEach((group, groupIndex) => {
 			const section = this.root.createDiv({ cls: 'bmo-group' });
-			if (group.hasKey()) section.createEl('h3', { text: group.key?.toString() ?? 'No group' });
+			const groupLabel = group.hasKey() ? (group.key?.toString() ?? 'No group') : '';
+			if (groupLabel) section.createEl('h3', { text: groupLabel });
 			const entries = group.entries ?? [];
 			const movable = sortRows(this.rows(entries, property));
 			const rows = [...movable, ...entries.filter(e => e?.file && !isMarkdownFile(e.file)).map(e => ({ id: e.file.path, rank: undefined }))];
 			const byPath = new Map(entries.filter(e => e?.file).map(e => [e.file.path, e]));
-			const table = section.createEl('table', { cls: list ? 'bmo-table bmo-list' : 'bmo-table' });
+			const table = section.createEl('table', { cls: list ? 'bmo-table bmo-list' : 'bmo-table', attr: { 'aria-label': groupLabel ? `Manual order for ${groupLabel}` : 'Manual order' } });
 			const columns = list ? [] : (this.config.getOrder() ?? []).filter(p => p !== 'file.name');
 			const head = table.createEl('thead').createEl('tr');
 			for (const label of ['Move', 'Note', ...columns.map(p => this.config.getDisplayName(p))]) head.createEl('th', { text: label, attr: { scope: 'col' } });
@@ -68,14 +83,30 @@ export class ManualOrderView extends BasesView {
 					tr.addEventListener('dragover', event => {
 						if (this.dragged?.group === groupIndex && this.dragged.id !== row.id) {
 							event.preventDefault();
+							if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
 							this.root.querySelectorAll('.bmo-drop-target').forEach(el => el.removeClass('bmo-drop-target'));
 							tr.addClass('bmo-drop-target');
 						}
+					});
+					tr.addEventListener('dragleave', event => {
+						const related = event.relatedTarget as Node | null;
+						if (!related || !tr.contains(related)) tr.removeClass('bmo-drop-target');
 					});
 					tr.addEventListener('drop', event => {
 						event.preventDefault(); const drag = this.dragged; this.dragged = null;
 						this.root.querySelectorAll('.bmo-drop-target').forEach(el => el.removeClass('bmo-drop-target'));
 						if (drag?.group === groupIndex && drag.id !== row.id) void this.move(groupIndex, drag.id, row.id, property);
+					});
+					tr.addEventListener('keydown', event => {
+						if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+						if (event.key === 'ArrowUp' && index > 0) {
+							event.preventDefault();
+							const prev = movable[index - 1];
+							if (prev) void this.move(groupIndex, row.id, prev.id, property);
+						} else if (event.key === 'ArrowDown' && index < movable.length - 1) {
+							event.preventDefault();
+							void this.move(groupIndex, row.id, movable[index + 2]?.id ?? null, property);
+						}
 					});
 					const up = controls.createEl('button', { cls: 'clickable-icon', attr: { type: 'button', 'aria-label': `Move ${entry.file.basename} up` } });
 					setIcon(up, 'arrow-up');
@@ -109,6 +140,10 @@ export class ManualOrderView extends BasesView {
 				const fallback = fallbackLabel ? buttons.find(button => button.getAttribute('aria-label') === fallbackLabel && !button.disabled) : null;
 				fallback?.focus();
 			}
+		} else if (focusedHref) {
+			const links = Array.from(this.root.querySelectorAll<HTMLAnchorElement>('a.internal-link'));
+			const targetLink = links.find(link => link.getAttribute('data-href') === focusedHref);
+			targetLink?.focus();
 		}
 	}
 	confirmMove(count: number): Promise<boolean> {
@@ -124,7 +159,8 @@ export class ManualOrderView extends BasesView {
 			if (property !== rankProperty(this.config.get('manualRank'), true)) throw new Error('The rank property changed. Try again.');
 			const group = this.data?.groupedData?.[groupIndex];
 			if (!group) throw new Error('The group changed. Try again.');
-			const writes = planMove(this.rows(group.entries ?? [], property), source, before);
+			const movable = sortRows(this.rows(group.entries ?? [], property));
+			const writes = planMove(movable, source, before);
 			if (writes.length > 10 && !await this.confirmMove(writes.length)) return;
 			if (this.unloaded) return;
 			if (property !== DEFAULT_PROPERTY && !isPro()) throw new Error('Pro changed during confirmation. Try again.');
@@ -143,6 +179,13 @@ export class ManualOrderView extends BasesView {
 					frontmatter[property] = write.rank;
 				});
 				written.push({ file, write, hadProperty });
+			}
+			if (writes.length > 0) {
+				const remaining = movable.filter(r => r.id !== source);
+				const newIndex = before === null ? remaining.length : remaining.findIndex(r => r.id === before);
+				const movedFile = this.app.vault.getFileByPath(source);
+				const label = movedFile?.basename ?? source;
+				if (newIndex >= 0) this.announce(`Moved ${label} to position ${newIndex + 1} of ${movable.length}.`);
 			}
 		} catch (error) {
 			const failed: string[] = [];
