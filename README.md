@@ -8,6 +8,12 @@ The free tier includes both layouts, every row, grouping, drag handles and move 
 
 A queue often needs a judgment that a date or title cannot express. Numeric ranks keep your choices available to other Bases views.
 
+## 30-second workflow quickstart
+
+1. Enable Bases and Bases Manual Order in Obsidian Settings, then open any `.base` file showing your Markdown notes.
+2. Add a new view and pick Manual order as the view type, choosing Table or List layout in the view options.
+3. Drag any row handle or press the up and down move buttons to reorder notes, saving numeric ranks straight to each note's `manual_order` property.
+
 ## Features
 
 ### Drag rows in a table
@@ -104,12 +110,6 @@ After a successful check, Pro can work offline for up to 14 days. Sign out or a 
 
 Report reproducible problems through the repository issue tracker. Include your Obsidian version, layout, property name and whether filters or grouping were active. Use a small example with private information removed. Visit [NoteMods](https://notemods.com/) for the product collection. The source is available under the MIT license.
 
-## Thirty-second quickstart
-
-1. Open Obsidian Settings, select Community plugins, and enable Bases Manual Order.
-2. Open the Bases Manual Order settings tab to review default vault options.
-3. Run the main command from the Obsidian command palette to test it on any note.
-
 ## Free and Pro comparison
 
 | Feature | Free | NoteMods Pro ($29 once or $9 monthly) |
@@ -123,3 +123,7 @@ Report reproducible problems through the repository issue tracker. Include your 
 - [Start monthly Pro ($9/mo, cancel anytime)](https://github.com/sponsors/theluckystrike/sponsorships?sponsor=theluckystrike&tier_id=690564&frequency=recurring)
 - [Try 60 free Obsidian browser tools](https://notemods.com/tools/)
 - [Download 35 Obsidian Starter Vaults](https://notemods.com/starter-vault/)
+
+## Need a custom Obsidian plugin for work
+
+If your team needs a workflow beyond off-the-shelf plugins, [NoteMods Custom](https://notemods.com/custom/) builds private Obsidian plugins with fixed scopes ($199 tweak, $999 sprint, or $9,999 same-day dedicated build). If you only want Pro features across every NoteMods plugin, [NoteMods Pro](https://notemods.com/pro/) covers the full catalog for $9/mo monthly or $29 lifetime.
