@@ -1,11 +1,10 @@
 {
 	"id": "bases-manual-order",
 	"name": "Bases Manual Order",
-	"version": "1.2.13",
+	"version": "1.2.14",
 	"changes": [
-		"Added a polite ARIA live status region that announces the moved note and its new position after each reorder.",
-		"Added Alt+ArrowUp and Alt+ArrowDown keyboard reordering on Markdown rows while preserving focus on active note links.",
-		"Cleared drag-over highlights cleanly on dragleave and added accessible table labels per group."
+		"Added a clear side-by-side $29 lifetime one-time and $9/mo monthly (cancel anytime) GitHub Sponsors choice in the settings Pro card with accessible labels.",
+		"Clarified the one-time lifetime and monthly sponsorship options in the README."
 	],
 	"tip": "To show the same order in a core Bases table, sort that table ascending by manual_order.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Manual Order is one of over 100 small plugins that I make. Thank you for putting your notes in order with it.",
