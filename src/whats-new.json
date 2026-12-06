@@ -1,10 +1,10 @@
 {
 	"id": "bases-manual-order",
 	"name": "Bases Manual Order",
-	"version": "1.2.14",
+	"version": "1.3.0",
 	"changes": [
-		"Added a clear side-by-side $29 lifetime one-time and $9/mo monthly (cancel anytime) GitHub Sponsors choice in the settings Pro card with accessible labels.",
-		"Clarified the one-time lifetime and monthly sponsorship options in the README."
+		"Added Alt+Home and Alt+End keyboard shortcuts to jump a focused row straight to the top or bottom of its group in one write.",
+		"Updated the view hint to document Alt+Home and Alt+End alongside Alt+Up and Alt+Down."
 	],
 	"tip": "To show the same order in a core Bases table, sort that table ascending by manual_order.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Manual Order is one of over 100 small plugins that I make. Thank you for putting your notes in order with it.",

@@ -20,7 +20,7 @@ A queue often needs a judgment that a date or title cannot express. Numeric rank
 
 <img src="https://raw.githubusercontent.com/theluckystrike/bases-manual-order/HEAD/docs/ordering.gif" alt="Drag a chapter before a research note and see its rank change" width="720">
 
-Choose Manual order from the Bases view menu. The table shows note links and the properties selected through the Bases toolbar. Each row has a drag handle. Drop that handle onto another row to place the source immediately before the target. The up and down buttons move one position at a time. To put a row last, use its down button until it reaches the end.
+Choose Manual order from the Bases view menu. The table shows note links and the properties selected through the Bases toolbar. Each row has a drag handle. Drop that handle onto another row to place the source immediately before the target. The up and down buttons move one position at a time, and Alt+Up or Alt+Down step a focused row from the keyboard. Press Alt+Home or Alt+End on a focused row to jump it straight to the top or bottom of its group in a single update.
 
 The view follows your base filters and groups. Rows move within their current group. Dropping onto another group has no effect, so arranging a queue cannot accidentally change a status or project value. Open a note by selecting its name. Hold Ctrl or Cmd while selecting the link to open another pane.
 

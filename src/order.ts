@@ -62,3 +62,13 @@ export function planMove(rows: Row[], source: string, before: string | null): Ra
 	}
 	return next.flatMap((r, i) => r.rank === (i + 1) * 1024 ? [] : [{ id: r.id, rank: (i + 1) * 1024, previous: r.rank }]);
 }
+
+/** Returns the target `before` id (or null for end) for Alt+ArrowUp/ArrowDown/Home/End, or undefined when no move applies. */
+export function keyboardMoveTarget(rows: readonly Row[], index: number, key: string): string | null | undefined {
+	if (index < 0 || index >= rows.length || rows.length < 2) return undefined;
+	if (key === 'ArrowUp' && index > 0) return rows[index - 1]?.id;
+	if (key === 'ArrowDown' && index < rows.length - 1) return rows[index + 2]?.id ?? null;
+	if (key === 'Home' && index > 0) return rows[0]?.id;
+	if (key === 'End' && index < rows.length - 1) return null;
+	return undefined;
+}

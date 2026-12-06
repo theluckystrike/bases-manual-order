@@ -264,4 +264,25 @@ describe('review regressions', () => {
   secondRow.dispatchEvent(new MouseEvent('dragleave', { bubbles: true, relatedTarget: null }));
   expect(secondRow.classList.contains('bmo-drop-target')).toBe(false);
  });
+ it('jumps rows directly to top and bottom with Alt+Home and Alt+End while keeping link focus', async () => {
+  const f=fixture([1024,2048,3072,4096]);
+  document.body.appendChild(f.root);
+  try {
+   ManualOrderView.prototype.onDataUpdated.call(f.view);
+   const lastLink = f.root.querySelector<HTMLAnchorElement>('a.internal-link[data-href="3.md"]')!;
+   const lastRow = f.root.querySelector<HTMLTableRowElement>('tr[data-path="3.md"]')!;
+   lastLink.focus();
+   lastRow.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', altKey: true, bubbles: true, cancelable: true }));
+   await vi.waitFor(() => expect(f.notes[3]!.frontmatter.manual_order).toBe(0));
+   ManualOrderView.prototype.onDataUpdated.call(f.view);
+   expect(document.activeElement).toBe(f.root.querySelector<HTMLAnchorElement>('a.internal-link[data-href="3.md"]'));
+   const topRow = f.root.querySelector<HTMLTableRowElement>('tr[data-path="3.md"]')!;
+   topRow.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', altKey: true, bubbles: true, cancelable: true }));
+   await vi.waitFor(() => expect(f.notes[3]!.frontmatter.manual_order).toBe(4096));
+   ManualOrderView.prototype.onDataUpdated.call(f.view);
+   expect(f.root.querySelector('[role="status"]')?.textContent).toBe('Moved 3 to position 4 of 4.');
+  } finally {
+   f.root.remove();
+  }
+ });
 });

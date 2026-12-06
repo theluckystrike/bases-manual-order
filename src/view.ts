@@ -1,5 +1,5 @@
 import { BasesView, Modal, Notice, setIcon, type App, type TFile, type BasesAllOptions, type BasesEntry, type QueryController } from 'obsidian';
-import { DEFAULT_PROPERTY, planMove, rankProperty, sortRows, type RankWrite, type Row } from './order';
+import { DEFAULT_PROPERTY, keyboardMoveTarget, planMove, rankProperty, sortRows, type RankWrite, type Row } from './order';
 import { PRO_CUSTOM_RANK, PRO_LOCKED_VIEW, isPro, onProChange, proNotice, proText } from './pro';
 export function viewOptions(): BasesAllOptions[] {
 	return [
@@ -46,7 +46,7 @@ export class ManualOrderView extends BasesView {
 		let property: string;
 		try { property = rankProperty(this.config.get('manualRank'), true); }
 		catch (error) { this.root.createEl('p', { text: String(error) }); return; }
-		this.root.createEl('p', { cls: 'bmo-hint', text: `Drag a handle onto a row to place it before that row. Rank: ${property}. Up and down buttons or Alt+Up and Alt+Down also reorder rows.` });
+		this.root.createEl('p', { cls: 'bmo-hint', text: `Drag a handle onto a row to place it before that row. Rank: ${property}. Use move buttons, Alt+Up/Down to step, or Alt+Home/End to jump to top or bottom.` });
 		const locked = property !== DEFAULT_PROPERTY && !isPro();
 		if (locked) this.root.createEl('p', { text: proText(PRO_LOCKED_VIEW) });
 		const list = this.config.get('manualLayout') === 'list';
@@ -99,14 +99,10 @@ export class ManualOrderView extends BasesView {
 					});
 					tr.addEventListener('keydown', event => {
 						if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-						if (event.key === 'ArrowUp' && index > 0) {
-							event.preventDefault();
-							const prev = movable[index - 1];
-							if (prev) void this.move(groupIndex, row.id, prev.id, property);
-						} else if (event.key === 'ArrowDown' && index < movable.length - 1) {
-							event.preventDefault();
-							void this.move(groupIndex, row.id, movable[index + 2]?.id ?? null, property);
-						}
+						const target = keyboardMoveTarget(movable, index, event.key);
+						if (target === undefined) return;
+						event.preventDefault();
+						void this.move(groupIndex, row.id, target, property);
 					});
 					const up = controls.createEl('button', { cls: 'clickable-icon', attr: { type: 'button', 'aria-label': `Move ${entry.file.basename} up` } });
 					setIcon(up, 'arrow-up');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { planMove, rankProperty, rankNumber, sortRows } from '../src/order';
+import { keyboardMoveTarget, planMove, rankProperty, rankNumber, sortRows } from '../src/order';
 import vectors from './vectors/bases-manual-order.json';
 import { App } from 'obsidian-test-mocks/obsidian';
 import * as order from '../src/order';
@@ -65,5 +65,19 @@ describe('minimal rank writes', () => {
  it('falls back to the default property for null or whitespace-only custom names', () => {
   expect(rankProperty(null, true)).toBe('manual_order');
   expect(rankProperty('   ', true)).toBe('manual_order');
+ });
+ it('computes keyboard move targets for ArrowUp, ArrowDown, Home, and End', () => {
+  const rows = [{ id: 'a.md', rank: 1024 }, { id: 'b.md', rank: 2048 }, { id: 'c.md', rank: 3072 }];
+  expect(keyboardMoveTarget(rows, 0, 'ArrowUp')).toBeUndefined();
+  expect(keyboardMoveTarget(rows, 0, 'Home')).toBeUndefined();
+  expect(keyboardMoveTarget(rows, 2, 'Home')).toBe('a.md');
+  expect(keyboardMoveTarget(rows, 0, 'End')).toBeNull();
+  expect(keyboardMoveTarget(rows, 2, 'End')).toBeUndefined();
+  expect(keyboardMoveTarget(rows, 2, 'ArrowDown')).toBeUndefined();
+  expect(keyboardMoveTarget(rows, 1, 'ArrowUp')).toBe('a.md');
+  expect(keyboardMoveTarget(rows, 1, 'ArrowDown')).toBeNull();
+  expect(keyboardMoveTarget(rows, 0, 'ArrowDown')).toBe('c.md');
+  expect(keyboardMoveTarget(rows, 1, 'Enter')).toBeUndefined();
+  expect(keyboardMoveTarget([{ id: 'only.md', rank: 1024 }], 0, 'End')).toBeUndefined();
  });
 });
